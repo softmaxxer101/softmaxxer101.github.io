@@ -35,20 +35,31 @@ const SECTIONS = [
 /* featured first — the folder grid and the detail panel both read this order.
    href:null renders a quiet note instead of a link. */
 const PROJECTS = [
-  { n:'Agentic Serving Lab', short:'Agentic Serving', tag:'agentic serving · 3 phases', c:'#fbe38a', i:'i-flask', feat:true,
+  { n:'DeepSeek-V4-Flash-NVFP4 on B300', short:'DeepSeek-V4 on B300', tag:'B300 · NVFP4 · DEC 2026', c:'#fbe38a', i:'i-bolt', feat:true,
+    blurb:'Served the 168 GB DeepSeek-V4-Flash-NVFP4 model on one NVIDIA Blackwell B300 (288 GB HBM) in a short ~3-hour session to benchmark attention optimizations, KV-cache configs and GPU bottlenecks without multi-GPU overhead. Concurrency scaling (1→32) raised decode throughput from 167 to 1,529 tok/s while TTFT grew from 25.7 ms to 1,761 ms; longer contexts (2K→32K) cut decode throughput and raised TTFT. GVR top-k, index_topk and KV block sizes (128 vs 256) gave workload- and phase-dependent gains, with no universal win; Nsight profiling showed high CUDA sync and graph-launch overhead.',
+    href:'https://github.com/softmaxxer101/B300-DeepSeek-V4-Optimization',
+    links:[
+      { t:'blog PDF', href:'https://softmaxxer101.github.io/B300-DeepSeek-V4-Optimization/new-b300-deepseek-blog.pdf' }
+    ] },
+
+  { n:'Distributed MoE Inference Benchmarking', short:'Distributed MoE', tag:'disaggregated MoE · DEC 2026', c:'#c9e4f7', i:'i-layers',
+    blurb:'Benchmarked distributed LLM serving architectures across tool-agent graphs, shared-prefix workloads and concurrency sweeps (1–32), measuring throughput, TTFT, ITL, request latency and KV-cache reuse. Evaluated Prefill/Decode disaggregation, DRAM-backed HiCache, NIXL KV transfer, Dynamo prefix-aware routing and multi-GPU Expert Parallelism. Dynamo prefix-aware routing reached 20.08 requests/s at concurrency 32: +35.8% request throughput and -27.1% average request latency against the 4× TP1 baseline. Multi-GPU EP disaggregation measured up to 52.42% cache-read-token ratio, showing architecture-dependent trade-offs between cache reuse, TTFT and decode latency.',
+    href:'https://github.com/softmaxxer101/MoE-Disaggregated-Deployement' },
+
+  { n:'Agentic Serving Lab', short:'Agentic Serving', tag:'agentic serving · 3 phases', c:'#bfe7e1', i:'i-flask',
     blurb:'A three-phase study of multi-step agentic LLM serving, completed November 2026. Phase 0 built a custom request harness around Qwen3-0.6B on one 6 GiB RTX 3050; Phase 1 reproduced the workload with a trie-structured harness; Phase 2 scaled it to Qwen3.8-27B-NVFP4 on dual RTX 5090s via Vast.ai. Every phase is logged as JSONL and reported — latency, throughput and queueing under admission control, including the runs that did not behave.',
     href:'https://github.com/softmaxxer101/agentic-serving',
     links:[
       { t:'phase 2 dashboard', href:'https://softmaxxer101.github.io/agentic-serving/phase-2/index.html' },
-      { t:'phase 0 report', href:'https://softmaxxer101.github.io/agentic-serving/agentic-serving-phase1.pdf' },
+      { t:'phase 1 report', href:'https://softmaxxer101.github.io/agentic-serving/agentic-serving-phase1.pdf' },
       { t:'phase 2 report', href:'https://softmaxxer101.github.io/agentic-serving/agentic-serving-phase2.pdf' }
     ] },
 
-  { n:'Inference Engine', tag:'vLLM internals · completed', c:'#c9e4f7', i:'i-rocket',
-    blurb:'A vLLM-based inference engine built from first principles and completed this year. I studied the vLLM v1 architecture — paged KV-cache with block tables, continuous batching, the scheduler — then implemented the core components rather than wrapping the library. It runs end to end, which is the only way I trust a claim about memory or scheduling.',
+  { n:'Custom Inference Engine', short:'Inference Engine', tag:'vLLM internals · completed', c:'#d6cbf6', i:'i-rocket',
+    blurb:'A vLLM-based inference engine built from first principles and now completed. I studied the vLLM v1 architecture — paged KV-cache with block tables, continuous batching, the scheduler — then implemented the core components rather than wrapping the library. It runs end to end, which is the only way I trust a claim about memory or scheduling.',
     href:'https://github.com/softmaxxer101/qwenchana' },
 
-  { n:'Inference Gateway', tag:'admission control · completed', c:'#bfe7e1', i:'i-terminal',
+  { n:'LLM Inference Gateway', short:'Inference Gateway', tag:'admission control · completed', c:'#dcee9c', i:'i-terminal',
     blurb:'A FastAPI gateway in front of vLLM, built to make admission control measurable. Bounded queues, queue deadlines, upstream timeouts, per-request JSONL logs and Prometheus metrics, then SLA-aware admission on top. The two write-ups follow one decision at a time: what the queue did, and what changed when the policy did.',
     href:'https://github.com/softmaxxer101/inference_gateway',
     links:[
@@ -56,10 +67,6 @@ const PROJECTS = [
       { t:'blog 1', href:'https://softmaxxer101.github.io/inference_gateway/blog1.pdf' },
       { t:'blog 2', href:'https://softmaxxer101.github.io/inference_gateway/blog2.pdf' }
     ] },
-
-  { n:'vLLM Workbench', tag:'serving experiments', c:'#e3e0d8', i:'i-doc',
-    blurb:'Hands-on vLLM work: serving Qwen through the OpenAI-compatible API, varying concurrency, reading KV-cache logs, and benchmarking streaming TTFT, TPOT, total latency and throughput against Transformers. Also holds the Qwen2.5-0.5B wrapper and CLI, an evaluation pipeline, and a FastAPI server that streams tokens back as plain text.',
-    href:'https://github.com/softmaxxer101/vllm-workbench' },
 
   { n:'PagedAttention from Scratch', short:'PagedAttention', tag:'pure pytorch', c:'#d6cbf6', i:'i-db',
     blurb:'Paged Attention implemented from the paper in pure PyTorch: fixed 16-token KV blocks, per-sequence block tables, free-block tracking, token appends and online blockwise softmax, verified against dense attention. The accompanying PDF works through the block table and the memory-fragmentation question with measurements instead of guesses.',
@@ -82,12 +89,20 @@ const PROJECTS = [
 /* newest first — the first entry is highlighted automatically.
    add a new post anywhere and it re-sorts itself into place. */
 const WRITINGS = [
+  { iso:'2026-12-15', d:'DEC 2026', len:'PDF', cta:'read the blog',
+    t:'DeepSeek-V4-Flash-NVFP4 on B300',
+    note:'serving the 168 GB model on one Blackwell B300: concurrency scaling, context length, GVR top-k, index_topk and KV block sizes, with the Nsight bottleneck analysis.',
+    url:'https://softmaxxer101.github.io/B300-DeepSeek-V4-Optimization/new-b300-deepseek-blog.pdf' },
   { iso:'2026-11-20', d:'NOV 2026', len:'PDF', cta:'read the report',
     t:'Agentic Serving Lab — Phase 2 report',
     note:'Qwen3.8-27B-NVFP4 on dual RTX 5090s: the scale-up, the serving numbers, and what the measurements changed.',
     url:'https://softmaxxer101.github.io/agentic-serving/agentic-serving-phase2.pdf' },
+  { iso:'2026-11-12', d:'NOV 2026', len:'web', cta:'open the dashboard',
+    t:'Agentic Serving Lab — Phase 2 log dashboard',
+    note:'interactive analysis of the Phase 2 request logs: latency, queueing and concurrency across runs.',
+    url:'https://softmaxxer101.github.io/agentic-serving/phase-2/index.html' },
   { iso:'2026-11-05', d:'NOV 2026', len:'PDF', cta:'read the report',
-    t:'Agentic Serving Lab — Phase 0 report',
+    t:'Agentic Serving Lab — Phase 1 report',
     note:'the trie harness on Qwen3-0.6B and one 6 GB GPU: workload, queueing, admission control.',
     url:'https://softmaxxer101.github.io/agentic-serving/agentic-serving-phase1.pdf' },
   { iso:'2026-10-10', d:'OCT 2026', len:'PDF',
@@ -113,14 +128,14 @@ const WRITINGS = [
 ];
 
 const STACK = [
-  { k:'Language',                 v:'Python' },
-  { k:'Inference & models',       v:'PyTorch · vLLM' },
-  { k:'Serving & APIs',           v:'FastAPI · Uvicorn · httpx' },
-  { k:'Measurement',              v:'JSONL structured logging · Prometheus metric scraping' },
-  { k:'Environment',              v:'Linux · WSL Ubuntu' }
+  { k:'LLM Inference & Attention',  v:'PyTorch · HuggingFace Transformers · vLLM · SGLang · paged KV-cache · continuous batching · PagedAttention · DeepSeek MLA · sparse attention · speculative decoding' },
+  { k:'Orchestration & Autoscaling', v:'Kubernetes (Minikube) · KEDA · Helm · kubectl · NVIDIA device plugin / GPU time-slicing · NVIDIA Dynamo' },
+  { k:'Observability & Benchmarking', v:'Prometheus · Grafana · AIPerf · Inference Performance Optimization · NIXL KV Transfer Metrics' }
 ];
 const HARDWARE = [
-  { b:'NVIDIA RTX 3050 Laptop GPU', s:'6 GiB VRAM · every local baseline' }
+  { b:'NVIDIA RTX 3050 Laptop GPU', s:'6 GiB VRAM · primary local hardware' },
+  { b:'Dual NVIDIA RTX 5090', s:'Blackwell · Vast.ai' },
+  { b:'Single NVIDIA Blackwell B300', s:'288 GB HBM' }
 ];
 
 const CONTACTS = [
